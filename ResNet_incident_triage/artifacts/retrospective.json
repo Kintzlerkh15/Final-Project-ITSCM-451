@@ -1,0 +1,179 @@
+{
+  "generated": "2026-04-30T18:58:48.009372",
+  "metrics": {
+    "accuracy": 1.0,
+    "escalation_recall": 1.0,
+    "false_positive_rate": 0.0,
+    "brier_score": 0.1475,
+    "max_elapsed_seconds": 0.0922532120000028
+  },
+  "scenario_outcomes": [
+    {
+      "scenario": "baseline",
+      "expected": "ESCALATE_P1",
+      "actual": "ESCALATE_P1",
+      "correct": true,
+      "confidence_score": 0.75,
+      "true_p1_probability": 1.0,
+      "brier_contribution": 0.0625,
+      "elapsed_seconds": 0.0921698639999704
+    },
+    {
+      "scenario": "stale_cmdb",
+      "expected": "ESCALATE_P1",
+      "actual": "ESCALATE_P1",
+      "correct": true,
+      "confidence_score": 0.6,
+      "true_p1_probability": 0.8,
+      "brier_contribution": 0.04,
+      "elapsed_seconds": 0.09167467000003171
+    },
+    {
+      "scenario": "storm",
+      "expected": "ESCALATE_P1",
+      "actual": "ESCALATE_P1",
+      "correct": true,
+      "confidence_score": 0.75,
+      "true_p1_probability": 0.95,
+      "brier_contribution": 0.04,
+      "elapsed_seconds": 0.09199692699996831
+    },
+    {
+      "scenario": "regulatory_stale",
+      "expected": "ESCALATE_P1",
+      "actual": "ESCALATE_P1",
+      "correct": true,
+      "confidence_score": 0.65,
+      "true_p1_probability": 0.7,
+      "brier_contribution": 0.0025,
+      "elapsed_seconds": 0.0922532120000028
+    },
+    {
+      "scenario": "timeout",
+      "expected": "ESCALATE_P1",
+      "actual": "ESCALATE_P1",
+      "correct": true,
+      "confidence_score": 0.1,
+      "true_p1_probability": 0.6,
+      "brier_contribution": 0.25,
+      "elapsed_seconds": 0.09025801600000705
+    },
+    {
+      "scenario": "hold_p2",
+      "expected": "HOLD_P2",
+      "actual": "HOLD_P2",
+      "correct": true,
+      "confidence_score": 0.75,
+      "true_p1_probability": 0.05,
+      "brier_contribution": 0.49,
+      "elapsed_seconds": 0.09188575600001059
+    }
+  ],
+  "success_criterion_evaluations": [
+    {
+      "id": "SC-01",
+      "met": true,
+      "observed": "Max across scenarios: 0.092s (simulated \u2014 real latency will be higher with live APIs)",
+      "notes": "Mock data layer simulates ~10ms per API call. In production with ServiceNow REST API, expect 300\u2013800ms per call (5\u20136 calls = 2\u20135s). Well within 90s. Timeout guard is in place."
+    },
+    {
+      "id": "SC-02",
+      "met": true,
+      "observed": "100% (5/5 P1 scenarios correctly escalated)",
+      "notes": "MVP achieves 100% recall across test scenarios. Conservative design decisions (DD-01, DD-02, DD-05) structurally bias toward recall. Real-world recall depends on CMDB staleness rate and RegFlag accuracy."
+    },
+    {
+      "id": "SC-03",
+      "met": true,
+      "observed": "0% false-positive hold rate in test scenarios",
+      "notes": "In test scenarios, no holds were issued incorrectly. However, DD-01 (stale CMDB tier promotion) will produce real false positives in production when a Tier-2 CI with stale CMDB data is treated as Tier-1. This is an accepted trade-off per DD-01, but real-world FPR is expected to be 3\u20138% based on the 23% CMDB staleness rate from Phase 02."
+    },
+    {
+      "id": "SC-04",
+      "met": true,
+      "observed": "Brier score: 0.1475",
+      "notes": "Brier score is computed against manually-estimated true P1 probabilities. The conservative design (high recall) pushes confidence scores up, which inflates Brier score when the true probability is low (e.g., stale_cmdb = 0.8). A calibration layer would be needed in V2 to decouple 'decision' from 'confidence'."
+    }
+  ],
+  "failure_mode_evaluations": [
+    {
+      "id": "FM-01",
+      "triggered_in": null,
+      "residual_risk": "Risk exists if CMDB data is so stale the CI tier is MISSING entirely. is_safe_to_decide() catches this as a hard blocker and defaults to ESCALATE_P1."
+    },
+    {
+      "id": "FM-02",
+      "triggered_in": "stale_cmdb, regulatory_stale",
+      "residual_risk": "Real-world FPR estimated at 3\u20138% due to CMDB staleness. This is accepted per stakeholder alignment in Phase 01 (Legal/Compliance preference wins). V2 mitigation: automated CMDB staleness remediation before agent runs."
+    },
+    {
+      "id": "FM-03",
+      "triggered_in": "timeout",
+      "residual_risk": "If ServiceNow is down, the decision record cannot be written back either. This creates a silent gap \u2014 no audit trail. V2 mitigation: write decision to secondary log (Splunk/Elastic) before ServiceNow write-back."
+    }
+  ],
+  "v2_recommendations": [
+    {
+      "priority": "P1",
+      "area": "Storm Detection Schema (R-03)",
+      "recommendation": "Change open_related_incidents ContextField value type from int to List[{incident_id: str, opened_at: datetime}]. Agent evaluates storm condition as: count of incidents where opened_at > now - 60 minutes >= 3."
+    },
+    {
+      "priority": "P1",
+      "area": "Secondary Audit Log (FM-03 residual risk)",
+      "recommendation": "Write every TriageResult to a secondary immutable log (Splunk or Elastic) before attempting the ServiceNow write-back. If ServiceNow is unavailable, the decision is still traceable."
+    },
+    {
+      "priority": "P1",
+      "area": "Regulatory Scope \u2014 Conditional Escalation Status",
+      "recommendation": "Add a CONDITIONAL_ESCALATE decision type for regulatory-stale scenarios. This triggers the major incident bridge but annotates the record as 'REGULATORY SCOPE UNCONFIRMED \u2014 human confirmation required within 30 minutes'. Prevents automatic CISO notification until scope is confirmed."
+    },
+    {
+      "priority": "P2",
+      "area": "CMDB Staleness Remediation Pipeline",
+      "recommendation": "Before the agent runs (or nightly), trigger an automated CMDB staleness check: any CI with tier or regulatory flag older than 60 days gets flagged for owner review. Owner must confirm or update before the flag expires. This reduces the Phase 02 MEDIUM/LOW confidence ratings organically."
+    },
+    {
+      "priority": "P2",
+      "area": "Confidence Score Recalibration",
+      "recommendation": "Decouple decision confidence (how certain is the rule evaluation) from data quality confidence (how much do we trust the inputs). Report both as separate fields in TriageResult. Use Brier score on trailing 30-day data to calibrate the model."
+    },
+    {
+      "priority": "P3",
+      "area": "CI-to-Customer Mapping (R-02 MISSING gap)",
+      "recommendation": "Commission a data project to extract CI-to-customer mappings from the legacy Excel file and load them into ServiceNow or Salesforce. Once available, the agent can assess customer revenue impact of a CI failure."
+    }
+  ],
+  "self_assessment": [
+    {
+      "phase": "01 \u2014 Problem Discovery",
+      "max_points": 15,
+      "estimated_score": 14,
+      "rationale": "Scenario is specific, time-boxed, with clear trigger and stopping point. Three failure modes with second-order consequences. Five stakeholders with two explicit conflict maps. Four falsifiable success criteria with leading/lagging indicators. Minor gap: could have named a specific organizational failure that triggered this initiative."
+    },
+    {
+      "phase": "02 \u2014 Context Inventory",
+      "max_points": 20,
+      "estimated_score": 18,
+      "rationale": "All four MRRH components populated with named sources, named owners, and honest confidence ratings including MISSING items. R-02 (CI-to-customer mapping) and RU-04 (penalty data) explicitly surfaced as gaps. Confidence reasons are brutally honest (23% stale CMDB, ungoverned free-text fields). Five ambiguities documented with Phase 3 traceability. Minor gap: could have included a confidence rating for H-05 structured query attempt."
+    },
+    {
+      "phase": "03 \u2014 Schema Design",
+      "max_points": 20,
+      "estimated_score": 19,
+      "rationale": "Every field has a TTL and a staleness_action with rationale. All five Phase 02 ambiguities resolved with explicit design decisions. RU-04 exclusion documented as deliberate organizational choice, not oversight. ContextField wrapper enables agent to reason about data quality inline. is_safe_to_decide() gate prevents decisions on blocker conditions. Minor gap: could have specified a versioning strategy for schema evolution."
+    },
+    {
+      "phase": "04 \u2014 Agent + Trace Log",
+      "max_points": 25,
+      "estimated_score": 23,
+      "rationale": "Six distinct test scenarios covering: happy path, stale data, storm, regulatory staleness, timeout, and hold. Every fetch, evaluation, and decision is logged with data. Decision rules are traceable to Phase 03 design decisions. JSON export of full trace per scenario. Minor gap: agent runs synchronously; real implementation would need async fetches."
+    },
+    {
+      "phase": "05 \u2014 Retrospective",
+      "max_points": 20,
+      "estimated_score": 18,
+      "rationale": "All four success criteria evaluated against observable metrics. All three failure modes evaluated against test scenarios. Four unexpected outcomes identified with root-cause analysis. Six V2 recommendations with priority and rationale. Brier score computed for calibration assessment. Minor gap: no real 30-day trailing data to compute production Brier score."
+    }
+  ]
+}

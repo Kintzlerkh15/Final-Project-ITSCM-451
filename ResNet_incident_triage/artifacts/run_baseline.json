@@ -1,0 +1,428 @@
+{
+  "scenario": "baseline",
+  "result": {
+    "incident_id": "INC0012345",
+    "decision": "ESCALATE_P1",
+    "confidence_score": 0.75,
+    "reasons": [
+      "CI CI-WEB-PROD-01 is Tier-1 \u2192 RU-01 mandates P1 escalation",
+      "CI CI-WEB-PROD-01 has regulatory scope ['PCI'] \u2192 escalating to protect regulatory reporting SLA"
+    ],
+    "warnings": [],
+    "elapsed_seconds": 0.092,
+    "decided_at": "2026-04-30T18:58:46.971929",
+    "context_overall_confidence": "MISSING"
+  },
+  "trace": {
+    "incident_id": "INC0012345",
+    "start_time": "2026-04-30T18:58:46.879895",
+    "elapsed_seconds": 0.093211,
+    "entries": [
+      {
+        "step": 1,
+        "timestamp": "2026-04-30T18:58:46.890326",
+        "component": "FETCH",
+        "message": "GET CMDB ci_tier for CI-WEB-PROD-01",
+        "data": {
+          "ci_tier": "Tier-1",
+          "age_days": 10
+        }
+      },
+      {
+        "step": 2,
+        "timestamp": "2026-04-30T18:58:46.901139",
+        "component": "FETCH",
+        "message": "GET CMDB regulatory_flags for CI-WEB-PROD-01",
+        "data": {
+          "flags": [
+            "PCI"
+          ],
+          "age_days": 30
+        }
+      },
+      {
+        "step": 3,
+        "timestamp": "2026-04-30T18:58:46.906551",
+        "component": "FETCH",
+        "message": "GET ServiceNow SLA definition",
+        "data": null
+      },
+      {
+        "step": 4,
+        "timestamp": "2026-04-30T18:58:46.917389",
+        "component": "FETCH",
+        "message": "GET ServiceNow related incidents for CI-WEB-PROD-01",
+        "data": {
+          "count": 0,
+          "age_minutes": 1
+        }
+      },
+      {
+        "step": 5,
+        "timestamp": "2026-04-30T18:58:46.928210",
+        "component": "FETCH",
+        "message": "GET PagerDuty on_call_resolver for CI-WEB-PROD-01",
+        "data": null
+      },
+      {
+        "step": 6,
+        "timestamp": "2026-04-30T18:58:46.939151",
+        "component": "FETCH",
+        "message": "GET Salesforce contract_tiers for affected accounts",
+        "data": {
+          "accounts": {
+            "ACC-001": "Enterprise",
+            "ACC-002": "Premier"
+          }
+        }
+      },
+      {
+        "step": 7,
+        "timestamp": "2026-04-30T18:58:46.949950",
+        "component": "FETCH",
+        "message": "GET ServiceNow maintenance_window for CI-WEB-PROD-01",
+        "data": {
+          "active": false,
+          "age_minutes": 2
+        }
+      },
+      {
+        "step": 8,
+        "timestamp": "2026-04-30T18:58:46.960763",
+        "component": "FETCH",
+        "message": "GET ServiceNow incident_count_30d for CI-WEB-PROD-01",
+        "data": {
+          "count": 4
+        }
+      },
+      {
+        "step": 9,
+        "timestamp": "2026-04-30T18:58:46.971807",
+        "component": "FETCH",
+        "message": "GET ServiceNow recent_deployment for CI-WEB-PROD-01",
+        "data": {
+          "within_2h": false
+        }
+      },
+      {
+        "step": 10,
+        "timestamp": "2026-04-30T18:58:46.971853",
+        "component": "FETCH",
+        "message": "Context packet assembled",
+        "data": {
+          "overall_confidence": "MISSING",
+          "is_safe_to_decide": true,
+          "warnings": 0,
+          "errors": 0
+        }
+      },
+      {
+        "step": 11,
+        "timestamp": "2026-04-30T18:58:46.971870",
+        "component": "EVALUATE",
+        "message": "RU-01: Checking CI tier",
+        "data": {
+          "ci_tier": "Tier-1"
+        }
+      },
+      {
+        "step": 12,
+        "timestamp": "2026-04-30T18:58:46.971876",
+        "component": "EVALUATE",
+        "message": "RU-01 FIRED \u2014 Tier-1 CI",
+        "data": {
+          "reason": "CI CI-WEB-PROD-01 is Tier-1 \u2192 RU-01 mandates P1 escalation"
+        }
+      },
+      {
+        "step": 13,
+        "timestamp": "2026-04-30T18:58:46.971879",
+        "component": "EVALUATE",
+        "message": "RU-05: Checking storm condition",
+        "data": {
+          "open_related_incidents": 0,
+          "threshold": 3
+        }
+      },
+      {
+        "step": 14,
+        "timestamp": "2026-04-30T18:58:46.971883",
+        "component": "EVALUATE",
+        "message": "RU-02: Checking regulatory scope",
+        "data": {
+          "flags": [
+            "PCI"
+          ]
+        }
+      },
+      {
+        "step": 15,
+        "timestamp": "2026-04-30T18:58:46.971902",
+        "component": "EVALUATE",
+        "message": "RU-02 FIRED \u2014 regulatory scope",
+        "data": {
+          "reason": "CI CI-WEB-PROD-01 has regulatory scope ['PCI'] \u2192 escalating to protect regulatory reporting SLA"
+        }
+      },
+      {
+        "step": 16,
+        "timestamp": "2026-04-30T18:58:46.971905",
+        "component": "EVALUATE",
+        "message": "History: recent incident frequency",
+        "data": {
+          "incident_count_30d": 4
+        }
+      },
+      {
+        "step": 17,
+        "timestamp": "2026-04-30T18:58:46.971922",
+        "component": "DECIDE",
+        "message": "FINAL DECISION: ESCALATE_P1",
+        "data": {
+          "decision": "ESCALATE_P1",
+          "confidence_score": 0.75,
+          "reason_count": 2,
+          "warning_count": 0
+        }
+      }
+    ]
+  },
+  "context_packet": {
+    "incident_id": "INC0012345",
+    "ci_id": "CI-WEB-PROD-01",
+    "assembled_at": "2026-04-30T18:58:46.879905",
+    "overall_confidence": "MISSING",
+    "is_safe_to_decide": true,
+    "blockers": [],
+    "assembly_warnings": [],
+    "assembly_errors": [],
+    "meaning": {
+      "incident_priority": {
+        "value": "P2",
+        "confidence": "HIGH",
+        "source": "ServiceNow",
+        "fetched_at": "2026-04-30T18:58:46.879905",
+        "is_stale": false,
+        "age_seconds": 0.1,
+        "notes": ""
+      },
+      "ci_tier": {
+        "value": "Tier-1",
+        "confidence": "HIGH",
+        "source": "ServiceNow CMDB",
+        "fetched_at": "2026-04-20T18:58:46.879902",
+        "is_stale": false,
+        "age_seconds": 864000.1,
+        "notes": ""
+      },
+      "affected_user_count": {
+        "value": null,
+        "confidence": "LOW",
+        "source": "ServiceNow u_affected_users (ungoverned)",
+        "fetched_at": "2026-04-30T18:58:46.879905",
+        "is_stale": false,
+        "age_seconds": 0.1,
+        "notes": "Excluded from primary decision per DD-06"
+      },
+      "regulatory_flags": {
+        "value": [
+          "PCI"
+        ],
+        "confidence": "HIGH",
+        "source": "ServiceNow CMDB u_regulatory_flag",
+        "fetched_at": "2026-03-31T18:58:46.879902",
+        "is_stale": false,
+        "age_seconds": 2592000.1,
+        "notes": ""
+      },
+      "sla_definition": {
+        "value": {
+          "p1_response_minutes": 15,
+          "p1_resolution_hours": 4
+        },
+        "confidence": "HIGH",
+        "source": "ServiceNow SLA module",
+        "fetched_at": "2026-04-30T18:58:46.879902",
+        "is_stale": false,
+        "age_seconds": 0.1,
+        "notes": ""
+      },
+      "service_owner_email": {
+        "value": "platform-team@company.com",
+        "confidence": "MEDIUM",
+        "source": "ServiceNow CMDB managed_by",
+        "fetched_at": "2026-04-30T18:58:46.879905",
+        "is_stale": false,
+        "age_seconds": 0.1,
+        "notes": ""
+      }
+    },
+    "relationships": {
+      "upstream_dependencies": {
+        "value": [
+          "CI-PARENT-CI-WEB-PROD-01"
+        ],
+        "confidence": "MEDIUM",
+        "source": "ServiceNow CMDB Relationship table",
+        "fetched_at": "2026-04-30T18:58:46.879905",
+        "is_stale": false,
+        "age_seconds": 0.1,
+        "notes": ""
+      },
+      "customer_accounts": {
+        "value": null,
+        "confidence": "MISSING",
+        "source": "No system \u2014 Phase 02 gap R-02",
+        "fetched_at": "2026-04-30T18:58:46.879905",
+        "is_stale": false,
+        "age_seconds": 0.1,
+        "notes": "CI-to-customer mapping does not exist in any system"
+      },
+      "open_related_incidents": {
+        "value": 0,
+        "confidence": "HIGH",
+        "source": "ServiceNow Incident table",
+        "fetched_at": "2026-04-30T18:57:46.879902",
+        "is_stale": false,
+        "age_seconds": 60.1,
+        "notes": ""
+      },
+      "on_call_resolver": {
+        "value": "sre-oncall@company.com",
+        "confidence": "HIGH",
+        "source": "PagerDuty API",
+        "fetched_at": "2026-04-30T18:58:46.879902",
+        "is_stale": false,
+        "age_seconds": 0.1,
+        "notes": ""
+      },
+      "downstream_services": {
+        "value": [],
+        "confidence": "LOW",
+        "source": "ServiceNow CMDB (sparse)",
+        "fetched_at": "2026-04-30T18:58:46.879905",
+        "is_stale": false,
+        "age_seconds": 0.1,
+        "notes": "Downstream mapping known to be incomplete"
+      },
+      "account_contract_tiers": {
+        "value": {
+          "ACC-001": "Enterprise",
+          "ACC-002": "Premier"
+        },
+        "confidence": "HIGH",
+        "source": "Salesforce CRM",
+        "fetched_at": "2026-04-30T18:58:46.879902",
+        "is_stale": false,
+        "age_seconds": 0.1,
+        "notes": ""
+      }
+    },
+    "rules": {
+      "tier1_ci_escalation_policy": {
+        "value": "IF ci_tier == Tier-1 THEN escalate to P1",
+        "confidence": "HIGH",
+        "source": "Incident Management Policy v3.2",
+        "fetched_at": "2026-04-30T18:58:46.879905",
+        "is_stale": false,
+        "age_seconds": 0.1,
+        "notes": ""
+      },
+      "regulatory_reporting_rule": {
+        "value": "IF regulatory_scope AND duration > 30min THEN notify CISO",
+        "confidence": "MEDIUM",
+        "source": "IT Risk Policy Section 4.3",
+        "fetched_at": "2026-04-30T18:58:46.879905",
+        "is_stale": false,
+        "age_seconds": 0.1,
+        "notes": "Duration threshold ambiguous (open_at vs confirmed_impact) \u2014 human review required"
+      },
+      "change_freeze_active": {
+        "value": false,
+        "confidence": "HIGH",
+        "source": "ServiceNow Change module",
+        "fetched_at": "2026-04-30T18:58:46.879905",
+        "is_stale": false,
+        "age_seconds": 0.1,
+        "notes": ""
+      },
+      "storm_detection_rule": {
+        "value": "IF related_open_incidents >= 3 within 60min THEN escalate to P1",
+        "confidence": "MEDIUM",
+        "source": "Incident Management Policy Appendix B",
+        "fetched_at": "2026-04-30T18:58:46.879905",
+        "is_stale": false,
+        "age_seconds": 0.1,
+        "notes": "Policy exists; not implemented in ServiceNow \u2014 this agent is the first implementation"
+      },
+      "maintenance_window_active": {
+        "value": false,
+        "confidence": "HIGH",
+        "source": "ServiceNow Change module",
+        "fetched_at": "2026-04-30T18:56:46.879902",
+        "is_stale": false,
+        "age_seconds": 120.1,
+        "notes": ""
+      },
+      "EXCLUDED_FIELDS": [
+        "sla_breach_penalty_usd (RU-04) \u2014 excluded per Legal directive. Agent operates without financial penalty context. This is an explicit organizational choice, not a data gap."
+      ]
+    },
+    "history": {
+      "incident_count_30d": {
+        "value": 4,
+        "confidence": "HIGH",
+        "source": "ServiceNow Incident table",
+        "fetched_at": "2026-04-30T18:58:46.879902",
+        "is_stale": false,
+        "age_seconds": 0.1,
+        "notes": ""
+      },
+      "last_p1_date": {
+        "value": "2026-03-16T18:58:46.879905",
+        "confidence": "HIGH",
+        "source": "ServiceNow Incident table",
+        "fetched_at": "2026-04-30T18:58:46.879905",
+        "is_stale": false,
+        "age_seconds": 0.1,
+        "notes": ""
+      },
+      "mean_ttresolve_p2_minutes": {
+        "value": 47,
+        "confidence": "MEDIUM",
+        "source": "ServiceNow (resolved_at may be early-closed)",
+        "fetched_at": "2026-04-30T18:58:46.879905",
+        "is_stale": false,
+        "age_seconds": 0.1,
+        "notes": "Known data quality issue \u2014 resolvers close tickets before fix confirmed"
+      },
+      "prior_false_escalations": {
+        "value": null,
+        "confidence": "LOW",
+        "source": "No existing report \u2014 Phase 02 gap H-04",
+        "fetched_at": "2026-04-30T18:58:46.879905",
+        "is_stale": false,
+        "age_seconds": 0.1,
+        "notes": "False escalation rate has never been measured"
+      },
+      "resolution_notes_recent": {
+        "value": null,
+        "confidence": "LOW",
+        "source": "ServiceNow close_notes (ungoverned free text)",
+        "fetched_at": "2026-04-30T18:58:46.879905",
+        "is_stale": false,
+        "age_seconds": 0.1,
+        "notes": "Excluded from primary decision \u2014 unreliable signal"
+      },
+      "recent_deployment": {
+        "value": false,
+        "confidence": "HIGH",
+        "source": "ServiceNow Change table",
+        "fetched_at": "2026-04-30T18:58:46.879902",
+        "is_stale": false,
+        "age_seconds": 0.1,
+        "notes": ""
+      }
+    }
+  }
+}

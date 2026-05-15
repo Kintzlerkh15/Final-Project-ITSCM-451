@@ -1,0 +1,283 @@
+{
+  "generated": "2026-04-30T18:58:46.855252",
+  "items": [
+    {
+      "id": "M-01",
+      "component": "Meaning",
+      "query_shape": "incident_id \u2192 priority_definition(P1, P2)",
+      "source": "ServiceNow Incident Classification Policy v3.2 (Confluence)",
+      "owner": "ITSM Process Owner",
+      "confidence": "HIGH",
+      "confidence_reason": "Documented, versioned, reviewed annually. Single source of truth.",
+      "notes": ""
+    },
+    {
+      "id": "M-02",
+      "component": "Meaning",
+      "query_shape": "ci_id \u2192 business_criticality_tier (Tier-1 / Tier-2 / Tier-3)",
+      "source": "CMDB \u2014 ServiceNow CMDB module",
+      "owner": "Configuration Manager (Jane R.)",
+      "confidence": "MEDIUM",
+      "confidence_reason": "Tier assignments exist but 23% of CIs were last reviewed >18 months ago. Engineering-owned CIs are consistently MEDIUM due to low update cadence.",
+      "notes": ""
+    },
+    {
+      "id": "M-03",
+      "component": "Meaning",
+      "query_shape": "incident_id \u2192 affected_user_count_estimate",
+      "source": "ServiceNow ticket field 'u_affected_users' \u2014 self-reported by reporter",
+      "owner": "No owner \u2014 free-text field, ungoverned",
+      "confidence": "LOW",
+      "confidence_reason": "Field is optional and frequently blank or wildly inaccurate. Reporters guess; no validation exists.",
+      "notes": ""
+    },
+    {
+      "id": "M-04",
+      "component": "Meaning",
+      "query_shape": "ci_id \u2192 regulatory_scope_flags (PCI / SOX / GDPR / none)",
+      "source": "IT Risk Register (SharePoint) + CMDB custom attribute 'u_regulatory_flag'",
+      "owner": "IT Risk Manager (Tom B.) \u2014 CMDB attribute orphaned (original owner left)",
+      "confidence": "LOW",
+      "confidence_reason": "SharePoint register is authoritative but not machine-readable. CMDB attribute exists but has not been updated since Q2 last year. Discrepancies between the two are known but unresolved.",
+      "notes": ""
+    },
+    {
+      "id": "M-05",
+      "component": "Meaning",
+      "query_shape": "sla_id \u2192 p1_response_minutes, p1_resolution_hours",
+      "source": "ServiceNow SLA module \u2014 OLA/SLA records",
+      "owner": "Service Delivery Manager",
+      "confidence": "HIGH",
+      "confidence_reason": "Machine-readable, enforced by ServiceNow. Accurate.",
+      "notes": ""
+    },
+    {
+      "id": "M-06",
+      "component": "Meaning",
+      "query_shape": "ci_id \u2192 service_owner_email",
+      "source": "CMDB \u2014 'managed_by' field",
+      "owner": "Configuration Manager (Jane R.)",
+      "confidence": "MEDIUM",
+      "confidence_reason": "Populated for Tier-1 CIs. Missing for ~40% of Tier-2/3. Org changes cause stale entries; no reconciliation process.",
+      "notes": ""
+    },
+    {
+      "id": "R-01",
+      "component": "Relationships",
+      "query_shape": "ci_id \u2192 upstream_dependencies[] (list of CI ids)",
+      "source": "CMDB Relationship table (ServiceNow)",
+      "owner": "Configuration Manager (Jane R.)",
+      "confidence": "MEDIUM",
+      "confidence_reason": "Tier-1 CI relationships are mapped. Tier-2/3 relationships are sparse \u2014 engineering teams update them only after outages.",
+      "notes": ""
+    },
+    {
+      "id": "R-02",
+      "component": "Relationships",
+      "query_shape": "ci_id \u2192 customer_accounts[] (list of account_ids affected if CI fails)",
+      "source": "No system \u2014 inferred manually from CRM + CMDB mapping document (Excel, shared drive)",
+      "owner": "Orphaned \u2014 original author left the company",
+      "confidence": "MISSING",
+      "confidence_reason": "This mapping does not exist in any system. An Excel file approximates it but was last updated 14 months ago and is not trusted by Customer Success.",
+      "notes": ""
+    },
+    {
+      "id": "R-03",
+      "component": "Relationships",
+      "query_shape": "incident_id \u2192 related_open_incidents[] (same CI or upstream CI)",
+      "source": "ServiceNow \u2014 queryable via related incidents module",
+      "owner": "ITSM Process Owner",
+      "confidence": "HIGH",
+      "confidence_reason": "ServiceNow relationship records are maintained automatically.",
+      "notes": ""
+    },
+    {
+      "id": "R-04",
+      "component": "Relationships",
+      "query_shape": "ci_id \u2192 on_call_resolver_group",
+      "source": "PagerDuty API (service \u2192 escalation policy \u2192 on-call schedule)",
+      "owner": "SRE Lead",
+      "confidence": "HIGH",
+      "confidence_reason": "PagerDuty is authoritative and real-time. API is available.",
+      "notes": ""
+    },
+    {
+      "id": "R-05",
+      "component": "Relationships",
+      "query_shape": "ci_id \u2192 downstream_services[] (what breaks if this CI fails)",
+      "source": "CMDB Relationship table \u2014 'depends_on' inverse",
+      "owner": "Configuration Manager (Jane R.)",
+      "confidence": "LOW",
+      "confidence_reason": "Downstream impact mapping is the weakest area of the CMDB. It is populated reactively (post-incident) and is known to be incomplete. Engineering has deprioritized upstream work for two consecutive quarters.",
+      "notes": ""
+    },
+    {
+      "id": "R-06",
+      "component": "Relationships",
+      "query_shape": "account_id \u2192 contract_tier (Standard / Premier / Enterprise)",
+      "source": "CRM (Salesforce) \u2014 Account object, field 'Support_Tier__c'",
+      "owner": "Revenue Operations",
+      "confidence": "HIGH",
+      "confidence_reason": "Salesforce is source of truth; updated by RevOps on contract change.",
+      "notes": ""
+    },
+    {
+      "id": "RU-01",
+      "component": "Rules",
+      "query_shape": "incident_id \u2192 escalation_policy: IF Tier-1 CI affected THEN escalate to P1",
+      "source": "Incident Management Policy v3.2 (Confluence)",
+      "owner": "ITSM Process Owner",
+      "confidence": "HIGH",
+      "confidence_reason": "Policy is documented, approved, and versioned.",
+      "notes": ""
+    },
+    {
+      "id": "RU-02",
+      "component": "Rules",
+      "query_shape": "incident_id \u2192 regulatory_reporting_rule: IF PCI-scoped CI AND duration > 30 min THEN notify CISO",
+      "source": "IT Risk Policy (SharePoint) \u2014 Section 4.3",
+      "owner": "IT Risk Manager (Tom B.)",
+      "confidence": "MEDIUM",
+      "confidence_reason": "Policy exists but is written in legal prose, not machine-readable. Duration threshold has been debated \u2014 some read it as '30 min from ticket open', others as '30 min of confirmed impact'. This ambiguity is unresolved.",
+      "notes": ""
+    },
+    {
+      "id": "RU-03",
+      "component": "Rules",
+      "query_shape": "time_of_day \u2192 change_freeze_window: bool",
+      "source": "Change Management Policy + ServiceNow Change module",
+      "owner": "Change Manager",
+      "confidence": "HIGH",
+      "confidence_reason": "ServiceNow enforces freeze windows automatically. Machine-readable.",
+      "notes": ""
+    },
+    {
+      "id": "RU-04",
+      "component": "Rules",
+      "query_shape": "account_id \u2192 sla_breach_penalty_usd",
+      "source": "MSA contracts (Salesforce CPQ attachments \u2014 PDF)",
+      "owner": "Legal (contracts team)",
+      "confidence": "MISSING",
+      "confidence_reason": "Penalty clauses exist in individual MSAs but are not extracted or structured anywhere. Legal has blocked a prior attempt to centralize this, citing liability concerns. The organization has actively chosen NOT to make penalty data machine-readable.",
+      "notes": "This is the one item the org has deliberately avoided resolving. Feeds A-03."
+    },
+    {
+      "id": "RU-05",
+      "component": "Rules",
+      "query_shape": "incident_id \u2192 auto_bridge_rule: IF 3+ related P2s on same CI within 60 min THEN auto-escalate",
+      "source": "Incident Management Policy \u2014 Appendix B (storm detection clause)",
+      "owner": "ITSM Process Owner",
+      "confidence": "MEDIUM",
+      "confidence_reason": "Rule exists in policy but is not implemented in ServiceNow. Manual process only. No automation has been built.",
+      "notes": ""
+    },
+    {
+      "id": "RU-06",
+      "component": "Rules",
+      "query_shape": "ci_id \u2192 maintenance_window_active: bool",
+      "source": "ServiceNow Change module \u2014 planned maintenance records",
+      "owner": "Change Manager",
+      "confidence": "HIGH",
+      "confidence_reason": "Machine-readable. Maintenance windows are entered before execution.",
+      "notes": ""
+    },
+    {
+      "id": "H-01",
+      "component": "History",
+      "query_shape": "ci_id \u2192 incident_count_30d (count of incidents in last 30 days)",
+      "source": "ServiceNow Incident table \u2014 queryable",
+      "owner": "ITSM Process Owner",
+      "confidence": "HIGH",
+      "confidence_reason": "ServiceNow is the system of record. Data is reliable.",
+      "notes": ""
+    },
+    {
+      "id": "H-02",
+      "component": "History",
+      "query_shape": "ci_id \u2192 last_p1_incident_date",
+      "source": "ServiceNow Incident table",
+      "owner": "ITSM Process Owner",
+      "confidence": "HIGH",
+      "confidence_reason": "Complete historical record in ServiceNow.",
+      "notes": ""
+    },
+    {
+      "id": "H-03",
+      "component": "History",
+      "query_shape": "ci_id \u2192 mean_time_to_resolve_p2_minutes (trailing 90 days)",
+      "source": "ServiceNow Incident table \u2014 computed from opened_at / resolved_at",
+      "owner": "ITSM Process Owner",
+      "confidence": "MEDIUM",
+      "confidence_reason": "Fields exist but 'resolved_at' is set manually by resolvers. Known issue: some resolvers close tickets before the fix is confirmed, deflating MTTR. Engineering-owned tickets are worse than Service Desk tickets.",
+      "notes": ""
+    },
+    {
+      "id": "H-04",
+      "component": "History",
+      "query_shape": "ci_id \u2192 prior_false_escalations_count (P1s downgraded to P2 within 2h, trailing 90d)",
+      "source": "ServiceNow \u2014 requires custom report (not pre-built)",
+      "owner": "No current owner \u2014 would need ITSM Process Owner to commission",
+      "confidence": "LOW",
+      "confidence_reason": "The data exists in ServiceNow but no report surfaces it. False escalation rate has never been measured as an operational metric.",
+      "notes": ""
+    },
+    {
+      "id": "H-05",
+      "component": "History",
+      "query_shape": "incident_id \u2192 resolution_notes_text (last 3 P2 incidents on same CI)",
+      "source": "ServiceNow \u2014 'close_notes' field",
+      "owner": "No owner \u2014 free-text, ungoverned",
+      "confidence": "LOW",
+      "confidence_reason": "Field exists but content quality is highly variable. Some resolvers write detailed RCA notes; others write 'fixed'. Not reliably queryable for structured information.",
+      "notes": ""
+    },
+    {
+      "id": "H-06",
+      "component": "History",
+      "query_shape": "ci_id \u2192 deployment_event_within_2h: bool (recent change as causal candidate)",
+      "source": "ServiceNow Change table \u2014 'end_date' field on change records",
+      "owner": "Change Manager",
+      "confidence": "HIGH",
+      "confidence_reason": "ServiceNow Change records are reliable for planned changes. Emergency changes are less reliably recorded in real-time.",
+      "notes": ""
+    }
+  ],
+  "ambiguities": [
+    {
+      "id": "A-01",
+      "question": "When the CMDB CI tier is MEDIUM but a real-time monitoring alert signals Tier-1-level blast radius, which signal wins in the escalation decision?",
+      "why_unresolved": "Engineering and CMDB governance have never agreed on a reconciliation rule. Each team treats their signal as authoritative.",
+      "feeds_phase3": "Schema choice for Meaning component \u2014 how to represent CI criticality when sources conflict."
+    },
+    {
+      "id": "A-02",
+      "question": "What is the agent's decision when a regulatory-scoped CI is affected but the regulatory flag in the CMDB has not been updated in >6 months \u2014 should it assume the flag is stale and treat as unscoped, or escalate conservatively?",
+      "why_unresolved": "Legal prefers conservative escalation; Engineering prefers accuracy. No policy decision has been made \u2014 this ambiguity has been deferred twice.",
+      "feeds_phase3": "Refusal / fallback behavior design \u2014 stale-data escalation posture."
+    },
+    {
+      "id": "A-03",
+      "question": "Should the agent have access to MSA penalty data (RU-04) to factor financial exposure into the escalation decision?",
+      "why_unresolved": "Legal has explicitly blocked machine-readable penalty data citing liability concerns. The organization has not resolved whether operational agents should have access to contract terms.",
+      "feeds_phase3": "Decision log: explicit 'NOT included in context layer' decision required."
+    },
+    {
+      "id": "A-04",
+      "question": "What is the agent's behavior during a known maintenance window \u2014 should it suppress escalation for CIs under planned maintenance, or escalate regardless because the impact is real?",
+      "why_unresolved": "Change Management says suppress (it's expected). Customer Success says escalate (the customer doesn't care why it's down).",
+      "feeds_phase3": "Rules schema \u2014 maintenance window override logic."
+    },
+    {
+      "id": "A-05",
+      "question": "If the agent cannot complete its decision within 90 seconds (e.g., CMDB is unavailable), what is the default: escalate or hold?",
+      "why_unresolved": "No policy exists for agentic timeout behavior. Timeout behavior has not been defined for any automated ITSM decision to date.",
+      "feeds_phase3": "Refusal / fallback design \u2014 timeout default posture."
+    }
+  ],
+  "confidence_summary": {
+    "HIGH": 11,
+    "MEDIUM": 6,
+    "LOW": 5,
+    "MISSING": 2
+  }
+}
